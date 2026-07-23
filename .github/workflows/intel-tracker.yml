@@ -1,0 +1,46 @@
+name: Weekly Competitor Intel Tracker
+
+on:
+  # n8n triggers this via GitHub API (workflow_dispatch)
+  workflow_dispatch:
+    inputs:
+      n8n_webhook_url:
+        description: 'n8n webhook URL to POST results back to'
+        required: false
+        type: string
+
+  # Fallback: also runs automatically every Monday 9am IST (3:30 UTC)
+  schedule:
+    - cron: '30 3 * * 1'
+
+jobs:
+  fetch-and-update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run intel tracker
+        env:
+          FACEBOOK_ACCESS_TOKEN: ${{ secrets.FACEBOOK_ACCESS_TOKEN }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          N8N_WEBHOOK_URL: ${{ inputs.n8n_webhook_url || secrets.N8N_WEBHOOK_URL }}
+        run: node fetch_intel.js
+
+      - name: Upload run log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: intel-run-${{ github.run_number }}
+          path: '*.log'
+          if-no-files-found: ignore

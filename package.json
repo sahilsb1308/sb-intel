@@ -1,0 +1,12 @@
+{
+  "name": "sb-intel-tracker",
+  "version": "1.0.0",
+  "description": "Weekly competitor ad intelligence tracker for Swiss Beauty",
+  "main": "fetch_intel.js",
+  "scripts": {
+    "start": "node fetch_intel.js"
+  },
+  "dependencies": {
+    "googleapis": "^173.0.0"
+  }
+}
