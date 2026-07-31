@@ -12,14 +12,15 @@ Use ONLY the Meta Ad Library tool (ads_library_search). Never use prior knowledg
 - Maybelline India: page_id 143141079033737
 - Insight Cosmetics: page_id 184922985001575
 
-## STEP 1 — FETCH ALL JULY ADS (full pagination)
+## STEP 1 — FETCH ALL ADS FROM THE LAST 7 DAYS (full pagination)
+First compute the 7-day window: run `date +%s` in Bash to get the current Unix timestamp (call it NOW). Start = NOW - 604800. End = NOW.
 For each brand: ads_library_search with ad_active_status=ACTIVE, ad_reached_countries=[IN], limit=50.
 Paginate ALL pages until no more results exist.
-Only include ads where ad_delivery_start_time is in July 2026 (Unix 1751328000–1753919999).
-Record: total pages visited, total July ads found, pagination exhausted Y/N.
+Only include ads where ad_delivery_start_time >= Start (i.e. launched in the last 7 days).
+Record: total pages visited, total ads in window found, pagination exhausted Y/N.
 
 ## STEP 2 — PASS 1: EVIDENCE EXTRACTION (complete before any analysis)
-For every July ad extract:
+For every ad from the last 7 days extract:
 - Brand, Ad ID, Start Date (DD Mon YYYY)
 - Primary Text (exact copy)
 - Headline (exact copy)
@@ -82,12 +83,12 @@ Then produce CROSS-BRAND ANALYSIS:
 **White Space Opportunities** — problems rarely discussed, proof rarely used, underused positioning. Every opportunity must cite specific evidence.
 
 **Analysis Coverage:**
-| Brand | July Ads Analyzed | Pages Visited | Pagination Exhausted | Notes |
+| Brand | Ads Analyzed (Last 7 Days) | Pages Visited | Pagination Exhausted | Notes |
 
 ## STEP 4 — WRITE TO GOOGLE SHEET
 Sheet ID: 1sedfS_AUUgJXCNYfqSBvNCWH3B6T4W7zaoUeXxwqJEg, tab: Intel
 Columns: A=Swiss Beauty, B=Mars, C=Renee, D=SUGAR, E=Maybelline, F=Insight
-Row 2 = total July ad count. Rows 3+ = HYPERLINK("url","title (DD Mon YYYY)") formulas.
+Row 2 = total ads found in last 7 days per brand. Rows 3+ = HYPERLINK("url","title (DD Mon YYYY)") formulas.
 Title = first segment before pipe in ad_creative_link_title, fallback "Video Ad".
 Read intel-key.json from repo root for Google service account credentials.
 Write /tmp/write_sheet.js using googleapis (npm install googleapis first). Use google.auth.GoogleAuth with credentials from intel-key.json.
@@ -128,4 +129,4 @@ Use EXACTLY these field names:
 }
 ```
 
-SUCCESS = Sheet updated with July HYPERLINK formulas in cols A-F + n8n returns HTTP 200.
+SUCCESS = Sheet updated with last-7-days HYPERLINK formulas in cols A-F + n8n returns HTTP 200.
